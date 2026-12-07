@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MINISO · 小红书爆款种草机</title>
+<style>
+  :root {
+    --red: #e60012;
+    --pink: #fff0f3;
+    --ink: #2b2b2b;
+    --muted: #8a8a8a;
+    --line: #eee;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #fafafa; color: var(--ink); line-height: 1.6;
+  }
+  header {
+    background: var(--red); color: #fff; padding: 22px 24px;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  header h1 { font-size: 22px; font-weight: 700; letter-spacing: .5px; }
+  header p { font-size: 13px; opacity: .9; margin-top: 4px; }
+  .badge {
+    display: inline-block; background: rgba(255,255,255,.2);
+    padding: 2px 10px; border-radius: 20px; font-size: 12px; margin-bottom: 8px;
+  }
+  main { padding: 28px 24px 60px; }
+  .panel {
+    background: #fff; border: 1px solid var(--line); border-radius: 14px;
+    padding: 22px; margin-bottom: 22px;
+  }
+  .panel h2 { font-size: 16px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .step {
+    width: 24px; height: 24px; border-radius: 50%; background: var(--red); color: #fff;
+    font-size: 13px; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field.full { grid-column: 1 / -1; }
+  label { font-size: 13px; font-weight: 600; color: #444; }
+  input, textarea {
+    border: 1px solid #ddd; border-radius: 8px; padding: 10px 12px; font-size: 14px;
+    font-family: inherit; outline: none; transition: border .2s;
+  }
+  input:focus, textarea:focus { border-color: var(--red); }
+  textarea { resize: vertical; min-height: 44px; }
+  .hint { font-size: 12px; color: var(--muted); }
+  .actions { display: flex; align-items: center; gap: 14px; margin-top: 18px; flex-wrap: wrap; }
+  button {
+    border: none; border-radius: 8px; padding: 11px 22px; font-size: 14px; font-weight: 600;
+    cursor: pointer; font-family: inherit; transition: opacity .2s, transform .1s;
+  }
+  button:active { transform: scale(.98); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-primary { background: var(--red); color: #fff; }
+  .btn-ghost { background: var(--pink); color: var(--red); }
+  .btn-sm { padding: 7px 14px; font-size: 12px; }
+  .switch { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #555; }
+  .switch input { width: 16px; height: 16px; accent-color: var(--red); }
+  .status { font-size: 13px; color: var(--muted); }
+  .status.active { color: var(--red); font-weight: 600; }
+
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card {
+    border: 1px solid var(--line); border-radius: 12px; padding: 16px;
+    background: linear-gradient(180deg, #fff 0%, #fffafa 100%);
+    display: flex; flex-direction: column; min-height: 260px;
+  }
+  .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .tag-style {
+    background: var(--pink); color: var(--red); font-size: 12px; font-weight: 600;
+    padding: 3px 10px; border-radius: 20px;
+  }
+  .card h3 { font-size: 15px; line-height: 1.5; margin-bottom: 10px; }
+  .card .body { font-size: 13px; color: #555; flex: 1; white-space: pre-wrap; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+  .tags span { color: #3a7afe; font-size: 12px; }
+  .card .copy { align-self: flex-start; }
+
+  .image-area { display: grid; grid-template-columns: 260px 1fr; gap: 20px; }
+  .image-box {
+    width: 260px; height: 340px; border: 1px dashed #ddd; border-radius: 12px;
+    background: #fafafa; display: flex; align-items: center; justify-content: center;
+    overflow: hidden; text-align: center; color: var(--muted); font-size: 13px;
+  }
+  .image-box img { width: 100%; height: 100%; object-fit: cover; }
+  .prompt-box { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .prompt-box pre {
+    background: #f7f7f7; border-radius: 8px; padding: 12px; font-size: 12px;
+    white-space: pre-wrap; word-break: break-word; color: #444; flex: 1;
+  }
+  .empty { color: var(--muted); font-size: 13px; padding: 20px 0; }
+  .spinner {
+    width: 18px; height: 18px; border: 2px solid #f3c; border-top-color: var(--red);
+    border-radius: 50%; animation: spin .8s linear infinite; display: inline-block;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (max-width: 860px) {
+    .grid, .cards, .image-area { grid-template-columns: 1fr; }
+    .image-box { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <span class="badge">AI MARKETING DEMO</span>
+    <h1>MINISO · 小红书爆款种草机</h1>
+    <p>IP 联名款上新，一键生成 3 种风格文案 + 配图 · 当前为本地模拟出图模式</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel">
+    <h2><span class="step">1</span>填写商品信息</h2>
+    <div class="grid">
+      <div class="field full">
+        <label>商品名称</label>
+        <input id="productName" value="Chiikawa 联名挂件" placeholder="如：Chiikawa 联名挂件">
+      </div>
+      <div class="field full">
+        <label>卖点（逗号分隔）</label>
+        <input id="sellingPoints" value="丑萌, 治愈, 便宜" placeholder="如：丑萌, 治愈, 便宜">
+      </div>
+      <div class="field">
+        <label>目标人群</label>
+        <input id="targetAudience" value="女大学生" placeholder="如：女大学生">
+      </div>
+      <div class="field">
+        <label>价格（可选）</label>
+        <input id="price" value="9.9元" placeholder="如：9.9元">
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn-primary" id="genBtn">✨ 一键生成种草文案</button>
+      <label class="switch"><input type="checkbox" id="withImage" checked> 同时生成配图</label>
+      <span class="status" id="status">准备就绪</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2><span class="step">2</span>生成的文案 <span id="count" class="hint"></span></h2>
+    <div class="cards" id="cards">
+      <div class="empty">点击上方按钮生成文案…</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2><span class="step">3</span>配图与提示词</h2>
+    <div class="image-area">
+      <div class="image-box" id="imageBox">配图生成后会显示在这里</div>
+      <div class="prompt-box">
+        <div class="hint">Midjourney / Stable Diffusion 提示词</div>
+        <pre id="promptBox">暂无提示词</pre>
+        <div class="actions" style="margin-top:0">
+          <button class="btn-ghost btn-sm" id="copyPrompt" disabled>复制提示词</button>
+          <button class="btn-ghost btn-sm" id="downloadBtn" disabled>下载配图</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const API = 'http://localhost:3002'
+const $ = (id) => document.getElementById(id)
+let currentImageUrl = ''
+let currentPrompt = ''
+let currentProduct = ''
+
+function setStatus(text, active = false) {
+  const el = $('status')
+  el.textContent = text
+  el.className = 'status' + (active ? ' active' : '')
+}
+
+async function track(eventType, copywritingId = '') {
+  try {
+    await fetch(`${API}/api/event`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ eventType, copywritingId, productName: currentProduct })
+    })
+  } catch (e) { /* 埋点失败不影响主流程 */ }
+}
+
+function renderCards(list) {
+  const box = $('cards')
+  box.innerHTML = ''
+  $('count').textContent = `（${list.length} 条）`
+  for (const c of list) {
+    const card = document.createElement('div')
+    card.className = 'card'
+    const tags = c.tags.map(t => `<span>${t}</span>`).join('')
+    card.innerHTML = `
+      <div class="card-head"><span class="tag-style">${c.style}</span><span class="hint">${c.id}</span></div>
+      <h3>${c.title}</h3>
+      <div class="body">${c.body}</div>
+      <div class="tags">${tags}</div>
+      <button class="btn-ghost btn-sm copy">📋 复制文案</button>
+    `
+    card.querySelector('.copy').onclick = async () => {
+      const text = `${c.title}\n\n${c.body}\n\n${c.tags.join(' ')}`
+      await navigator.clipboard.writeText(text)
+      track('copy', c.id)
+      setStatus(`已复制「${c.style}」文案`)
+    }
+    box.appendChild(card)
+  }
+}
+
+async function pollImage(imageId) {
+  const box = $('imageBox')
+  box.innerHTML = '<div><div class="spinner"></div><div style="margin-top:8px">配图生成中…</div></div>'
+  for (let i = 0; i < 60; i++) {
+    await new Promise(r => setTimeout(r, 1000))
+    const res = await fetch(`${API}/api/image/${imageId}`)
+    const json = await res.json()
+    if (json.data.status === 'done') {
+      currentImageUrl = API + json.data.imageUrl
+      box.innerHTML = `<img src="${currentImageUrl}" alt="生成的配图">`
+      $('downloadBtn').disabled = false
+      setStatus('配图已生成 ✅')
+      return
+    }
+    if (json.data.status === 'failed') {
+      box.textContent = '配图失败：' + (json.data.error || '未知原因')
+      setStatus('配图失败')
+      return
+    }
+    setStatus(`配图生成中…（第 ${i + 1} 次查询）`, true)
+  }
+  box.textContent = '配图超时，请重试'
+}
+
+$('genBtn').onclick = async () => {
+  const btn = $('genBtn')
+  btn.disabled = true
+  setStatus('正在生成文案…', true)
+  currentProduct = $('productName').value.trim()
+  const withImage = $('withImage').checked
+
+  try {
+    const res = await fetch(`${API}/api/generate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        productName: currentProduct,
+        sellingPoints: $('sellingPoints').value.split(/[,，]/).map(s => s.trim()).filter(Boolean),
+        targetAudience: $('targetAudience').value.trim(),
+        price: $('price').value.trim() || undefined,
+        withImage
+      })
+    })
+    const json = await res.json()
+    if (json.code !== 0) throw new Error(json.message)
+
+    renderCards(json.data.copywritings)
+    currentPrompt = json.data.imagePrompt
+    $('promptBox').textContent = currentPrompt
+    $('copyPrompt').disabled = false
+    currentImageUrl = ''
+    $('downloadBtn').disabled = true
+    $('imageBox').textContent = '配图生成后会显示在这里'
+
+    if (withImage && json.data.imageId) {
+      setStatus('文案已生成，正在出图…', true)
+      await pollImage(json.data.imageId)
+    } else {
+      setStatus('文案已生成 ✅')
+    }
+  } catch (e) {
+    setStatus('生成失败：' + e.message)
+  } finally {
+    btn.disabled = false
+  }
+}
+
+$('copyPrompt').onclick = async () => {
+  await navigator.clipboard.writeText(currentPrompt)
+  setStatus('提示词已复制')
+}
+
+$('downloadBtn').onclick = async () => {
+  if (!currentImageUrl) return
+  const a = document.createElement('a')
+  a.href = currentImageUrl
+  a.download = 'miniso-xhs-image.png'
+  a.click()
+  track('download')
+  setStatus('配图已下载')
+}
+</script>
+</body>
+</html>

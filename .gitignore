@@ -1,0 +1,24 @@
+# 依赖
+node_modules/
+
+# 构建产物（线上由 startCmd 现场编译）
+dist/
+build/
+*.tsbuildinfo
+
+# 本地临时生成图片（重启即清空，不入库）
+uploads/
+
+# 环境变量与密钥（.env.example 可入库）
+.env
+.env.*
+!.env.example
+
+# 日志与系统文件
+*.log
+.DS_Store
+Thumbs.db
+
+# WorkBuddy 本地数据 / 发布标记
+.workbuddy/
+*.genie
